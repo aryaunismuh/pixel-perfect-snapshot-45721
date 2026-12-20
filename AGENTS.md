@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Persist application data in Lovable Cloud with row-level access rules; do not use browser storage as the source of truth, so customer orders remain durable and private.
