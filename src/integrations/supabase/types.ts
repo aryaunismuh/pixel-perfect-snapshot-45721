@@ -14,6 +14,73 @@ export type Database = {
   }
   public: {
     Tables: {
+      print_orders: {
+        Row: {
+          copies: number
+          created_at: string
+          customer_id: string
+          id: string
+          notes: string
+          paper_type: string
+          quantity: number
+          service_id: string
+          service_name: string
+          service_unit: string
+          status: Database["public"]["Enums"]["print_order_status"]
+          total_price: number | null
+          unit_price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          copies?: number
+          created_at?: string
+          customer_id: string
+          id?: string
+          notes?: string
+          paper_type?: string
+          quantity?: number
+          service_id: string
+          service_name: string
+          service_unit: string
+          status?: Database["public"]["Enums"]["print_order_status"]
+          total_price?: never
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          copies?: number
+          created_at?: string
+          customer_id?: string
+          id?: string
+          notes?: string
+          paper_type?: string
+          quantity?: number
+          service_id?: string
+          service_name?: string
+          service_unit?: string
+          status?: Database["public"]["Enums"]["print_order_status"]
+          total_price?: never
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "print_orders_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "print_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       print_services: {
         Row: {
           created_at: string
@@ -57,15 +124,69 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          email: string | null
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string
+          email?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          email?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "client"
+      print_order_status: "waiting" | "processing" | "completed" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -192,6 +313,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "client"],
+      print_order_status: ["waiting", "processing", "completed", "rejected"],
+    },
   },
 } as const

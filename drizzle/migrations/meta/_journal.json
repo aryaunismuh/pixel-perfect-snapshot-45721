@@ -8,6 +8,13 @@
       "when": 1797746822855,
       "tag": "0000_printqueue_services_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798526099357,
+      "tag": "0001_printqueue_accounts_orders_security",
+      "breakpoints": true
     }
   ]
 }

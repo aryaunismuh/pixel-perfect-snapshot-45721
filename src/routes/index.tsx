@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, useHydrated, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowDownRight,
@@ -18,10 +18,10 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { z } from "zod";
 
-import { printServicesQueryOptions, type PrintService } from "@/lib/print-services";
+import { filterPrintServices, formatRupiah, printServicesQueryOptions, type PrintService } from "@/lib/print-services";
 
 const serviceIcons: Record<string, LucideIcon> = {
   copy: Copy,
@@ -63,18 +63,25 @@ function HomePage() {
   const { data: services } = useSuspenseQuery(printServicesQueryOptions);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const hydrated = useHydrated();
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const query = search.q ?? "";
   const category = search.category ?? "all";
 
-  const visibleServices = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
-    return services.filter((service) => {
-      const matchesQuery = !normalizedQuery ||
-        `${service.name} ${service.description}`.toLocaleLowerCase("id-ID").includes(normalizedQuery);
-      const matchesCategory = category === "all" || categoryFor(service) === category;
-      return matchesQuery && matchesCategory;
-    });
-  }, [category, query, services]);
+  const visibleServices = useMemo(() => filterPrintServices(services, query, category), [category, query, services]);
+
+  useEffect(() => {
+    const handleSlashShortcut = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey ||
+        target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+
+    window.addEventListener("keydown", handleSlashShortcut);
+    return () => window.removeEventListener("keydown", handleSlashShortcut);
+  }, []);
 
   const updateQuery = (value: string) => {
     void navigate({ search: (previous) => ({ ...previous, q: value }) });
@@ -87,7 +94,7 @@ function HomePage() {
   };
 
   return (
-    <div className="storefront">
+    <div className="storefront" data-client-ready={hydrated ? "true" : "false"}>
       <header className="site-header">
         <nav className="site-nav page-width" aria-label="Navigasi utama">
           <a className="wordmark" href="#atas" aria-label="PrintQueue, beranda">
@@ -180,7 +187,9 @@ function HomePage() {
               <Search size={17} aria-hidden="true" />
               <span className="sr-only">Cari layanan</span>
               <input
-                type="search"
+                type="text"
+                role="searchbox"
+                ref={searchInputRef}
                 value={query}
                 onChange={(event) => updateQuery(event.currentTarget.value)}
                 placeholder="Cari layanan..."
@@ -283,14 +292,4 @@ function ServicesError({ reset }: ErrorComponentProps) {
       <button className="button button--primary" type="button" onClick={() => { router.invalidate(); reset(); }}>Coba lagi <ArrowRight size={16} /></button>
     </main>
   );
-}
-
-function categoryFor(service: PrintService) {
-  if (service.slug === "paper-binding" || service.slug === "laminating") return "finishing";
-  if (service.slug === "poster-print") return "large";
-  return "print";
-}
-
-function formatRupiah(amount: number) {
-  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
 }
